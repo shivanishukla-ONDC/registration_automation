@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IGM Version</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --text: #1d2433; --muted: #5d6779; --line: #e1e5ec;
+    --accent: #2f5bea; --accent-text: #ffffff;
+    --ok: #137a4b; --ok-bg: #e3f5ec; --bad: #b42318; --bad-bg: #fdeceb; --warn: #8a5a00; --warn-bg: #fff3d6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #11141a; --card: #1a1f29; --text: #e8ecf3; --muted: #9aa5b8; --line: #2c3342;
+      --accent: #6b8cff; --accent-text: #0b1020;
+      --ok: #55d69a; --ok-bg: #12301f; --bad: #ff8b82; --bad-bg: #3a1a18; --warn: #f2c35b; --warn-bg: #352a10;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body.prod { border-top: 6px solid var(--bad); }
+  main { max-width: 960px; margin: 0 auto; padding: 24px 16px 56px; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 20px; }
+  h1 { font-size: 22px; margin: 0; flex: 1 1 auto; }
+  .badge { padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--ok-bg); color: var(--ok); }
+  .badge.prod { background: var(--bad-bg); color: var(--bad); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+  .card h2 { font-size: 16px; margin: 0 0 4px; }
+  .hint { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+  .switch { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 999px; padding: 3px; background: var(--bg); }
+  .switch .thumb { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 999px; background: var(--ok); transition: transform .25s ease, background-color .25s ease; }
+  .switch[data-env="prod"] .thumb { transform: translateX(100%); background: var(--bad); }
+  .switch button { position: relative; z-index: 1; min-width: 110px; border: none; background: transparent; padding: 7px 22px; border-radius: 999px; color: var(--muted); cursor: pointer; font: inherit; font-weight: 700; transition: color .25s ease; }
+  .switch button[aria-checked="true"] { color: var(--card); }
+  .switch button:disabled { opacity: .4; cursor: not-allowed; }
+  @media (prefers-reduced-motion: reduce) { .switch .thumb, .switch button { transition: none; } }
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+  input[type="text"], select { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); }
+  button, a.btn { display: inline-block; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .link { background: none; border: none; padding: 0; color: var(--accent); font-weight: 600; cursor: pointer; }
+  .steps { margin: 0 0 14px; padding-left: 20px; color: var(--muted); font-size: 13px; }
+  .steps li { margin: 4px 0; }
+  .drop { border: 2px dashed var(--line); border-radius: 12px; padding: 22px 16px; text-align: center; cursor: pointer; color: var(--muted); }
+  .drop.over, .drop:focus-visible { border-color: var(--accent); color: var(--text); outline: none; }
+  .drop.ready { border-style: solid; color: var(--text); }
+  .drop-icon { display: block; margin: 0 auto; width: 44px; height: 44px; }
+  .drop-name { display: block; margin-top: 8px; font-weight: 600; color: var(--text); word-break: break-all; }
+  .drop-name:empty { display: none; }
+  .check { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 8px; margin-top: 12px; background: var(--warn-bg); color: var(--warn); font-weight: 500; flex-direction: row; font-size: 15px; }
+  .check.prod { background: var(--bad-bg); color: var(--bad); }
+  .check input { margin-top: 4px; }
+  .cta-row { display: flex; justify-content: center; margin-top: 20px; }
+  button.cta { padding: 12px 56px; font-size: 16px; border-radius: 10px; }
+  .banner { padding: 12px 14px; border-radius: 8px; margin-top: 12px; }
+  .banner.error { background: var(--bad-bg); color: var(--bad); }
+  .banner.warn { background: var(--warn-bg); color: var(--warn); }
+  .tiles { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0 14px; }
+  .tile { flex: 1 1 140px; border-radius: 10px; padding: 12px 14px; }
+  .tile b { display: block; font-size: 26px; line-height: 1.1; }
+  .tile.ok { background: var(--ok-bg); color: var(--ok); }
+  .tile.bad { background: var(--bad-bg); color: var(--bad); }
+  .tile.neutral { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
+  .pill { padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .pill.Completed, .pill.IGMv1, .pill.IGMv2 { background: var(--ok-bg); color: var(--ok); }
+  .pill.Failed { background: var(--bad-bg); color: var(--bad); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>IGM Version</h1>
+    <span class="badge" id="modeBadge"></span>
+  </header>
+
+  <div id="notConfigured" class="banner error" hidden>
+    This page is not set up yet. Put the API address of UAT and/or Prod in the settings at the bottom of
+    <code>static/igm-version.html</code> (<code>UAT_URL</code>, <code>PROD_URL</code>).
+  </div>
+
+  <section class="card">
+    <h2>Environment</h2>
+    <p class="hint">Everything on this page uses the environment you pick.</p>
+    <div class="switch" id="envSwitch" data-env="uat" role="radiogroup" aria-label="Environment">
+      <span class="thumb" aria-hidden="true"></span>
+      <button type="button" role="radio" id="envUat" aria-checked="true">UAT</button>
+      <button type="button" role="radio" id="envProd" aria-checked="false">Prod</button>
+    </div>
+  </section>
+
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="update" aria-selected="true">Update Version</button>
+    <button type="button" role="tab" data-tab="view" aria-selected="false">View NPs</button>
+    <button type="button" role="tab" data-tab="token" aria-selected="false">Register IGM Version</button>
+  </div>
+
+  <!-- Update Version -->
+  <section class="card" id="tab-update" data-bulk="update">
+    <h2>Update the IGM version</h2>
+    <ul class="steps">
+      <li>One row per NP: the <b>subscriber ID</b> (or <b>org_id</b>, used first when filled) and the <b>IGM version</b> it should move to (IGMv1 or IGMv2).</li>
+      <li>The NP keeps its token; only the IGM version changes. An NP already on that version, or not registered yet, is shown as Failed.</li>
+      <li>You get the CSV back with <b>org_id</b>, <b>status</b>, <b>message</b> and <b>environment</b> filled in.</li>
+    </ul>
+    <div class="bulk-body"></div>
+  </section>
+
+  <!-- View NPs -->
+  <section class="card" id="tab-view" hidden>
+    <h2>NPs registered on CARE</h2>
+    <p class="hint">Each NP with its current IGM version.</p>
+    <div class="row">
+      <label>Search by name <input type="text" id="viewSearch" placeholder="organisation name"></label>
+      <label>Version
+        <select id="viewVersion"><option value="">All</option><option value="2">IGMv1</option><option value="3">IGMv2</option></select>
+      </label>
+      <button type="button" class="primary" id="viewLoad">Show</button>
+      <button type="button" id="viewDownload" hidden>Download CSV</button>
+    </div>
+    <div id="viewMsg"></div>
+    <div class="table-wrap" id="viewWrap" hidden>
+      <table>
+        <thead><tr><th>Org ID</th><th>Organisation</th><th>IGM version</th></tr></thead>
+        <tbody id="viewBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Register IGM Version -->
+  <section class="card" id="tab-token" data-bulk="token" hidden>
+    <h2>Register the IGM version</h2>
+    <ul class="steps">
+      <li>One row per NP: the <b>subscriber ID</b> (or <b>org_id</b>, used first when filled) and the <b>IGM version</b> (IGMv1 or IGMv2).</li>
+      <li>The credentials are created for that NP. An NP that already has a token is shown as Completed ("Token already existed").</li>
+      <li>You get the CSV back with <b>org_id</b>, <b>status</b>, <b>message</b> and <b>environment</b> filled in.</li>
+    </ul>
+    <div class="bulk-body"></div>
+  </section>
+
+  <template id="bulkTemplate">
+    <div class="drop" tabindex="0" role="button" aria-label="Upload a CSV file" title="Click to choose a CSV file, or drop it here">
+      <svg class="drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>
+      </svg>
+      <span class="drop-name"></span>
+    </div>
+    <input type="file" accept=".csv,text/csv" hidden>
+    <p class="hint" style="margin-top:8px"><button type="button" class="link tpl">Download an empty CSV template</button> · <button type="button" class="link smp">Download a sample CSV with example rows</button></p>
+    <label class="check"><input type="checkbox"><span class="confirm-text"></span></label>
+    <div class="row prod-row" hidden>
+      <label>Type <b>PROD</b> to enable the Run button <input type="text" class="prod-type" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <div class="cta-row"><button type="button" class="primary cta run" disabled>Run</button></div>
+    <div class="banner error err" hidden></div>
+    <p class="hint busy" style="margin-top:12px" hidden></p>
+    <div class="result" hidden>
+      <div class="banner warn halted" hidden></div>
+      <div class="tiles">
+        <div class="tile ok"><b class="n-ok">0</b>Completed</div>
+        <div class="tile bad"><b class="n-bad">0</b>Failed</div>
+        <div class="tile neutral"><b class="n-left">0</b>Not processed</div>
+      </div>
+      <p><a class="btn dl" href="#" hidden>Download result CSV</a></p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Row</th><th>Subscriber ID</th><th>IGM</th><th>Org ID</th><th>Status</th><th>Message</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </template>
+</main>
+
+<script>
+/* ============================== SETTINGS (the only thing to change when deploying) ==============================
+ * The address of the API server of each environment. The page uses the address of the environment selected with the
+ * UAT | Prod switch, and never the other one.
+ *   null  -> this environment is not set up (its side of the switch is disabled)
+ *   ''    -> the API on the same server that serves this page
+ *   'https://host.example'  -> the API at that address (no trailing path)
+ * Routes called: POST <url>/api/plan/igm-version/list, /igm-version/update and /create-token-by-subscriber.
+ * ================================================================================================================ */
+var IGM_VERSION_CONFIG = {
+  UAT_URL: 'https://ondc-uat-api.kellton.net',
+  PROD_URL: null,
+};
+</script>
+<script src="igm-version.js"></script>
+</body>
+</html>

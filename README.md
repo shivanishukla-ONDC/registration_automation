@@ -55,3 +55,15 @@ The format notes are here and not inside the CSV, because every line of a CSV is
 - If the API's rate limit (HTTP 429), a timeout, or an unreachable API stops the run, the remaining rows are left empty;
   upload the result file again later to continue.
 - Credentials in the API's reply are ignored: never shown, never saved.
+
+## IGM version page (`static/igm-version.html`)
+A second page in the same folder, with the same **UAT | PROD** switch and the same two settings (`UAT_URL`, `PROD_URL`, at the bottom of the file). It has three tabs:
+- **Update Version:** upload a CSV (same columns as above); each row moves that NP to the IGM version in the row
+  (`POST /api/plan/igm-version/update`). The NP keeps its token. An NP already on that version, or not registered, shows as Failed.
+- **View NPs:** the NPs registered on CARE with their IGM version, with a search, a version filter and a CSV download
+  (`POST /api/plan/igm-version/list`).
+- **Register IGM Version:** upload a CSV; each row creates the credentials of the NP for that IGM version
+  (`POST /api/plan/create-token-by-subscriber`, the same call as the first page).
+
+Update Version and Register IGM Version have an empty template and a sample CSV to download, and give back a result CSV with
+`org_id`, `status`, `message` and `environment`. The list and update routes must be live on the selected environment's API.
